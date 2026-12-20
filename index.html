@@ -3,13 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>www.tonn.to</title>
+<title>tonn.to</title>
+<meta name="description" content="tonn.to starts each day early. The site starts later.">
 <style>
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fe0; color: #000; }
-h1 { margin: 0; padding: 4vmin; font: 900 17vmin/.95 Impact, "Arial Black", sans-serif; text-align: center; text-transform: uppercase; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 400; font-display: swap; src: url(fonts/bricolage-grotesque-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url(fonts/bricolage-grotesque-700-normal.woff2) format("woff2"); }
+:root { --sky: #1b2f5c; --sea: #0d3b52; --text: #f3f1ea; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; align-content: end; padding: 8vmin;
+  background: linear-gradient(to bottom, var(--sky) 0 62%, var(--sea) 62%); color: var(--text);
+  font-family: "Bricolage Grotesque", sans-serif; transition: background 2s;
+}
+main { max-width: 44rem; }
+.time { margin: 0; font-weight: 700; font-size: min(14rem, 30vw); line-height: .85; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.where { margin: .6rem 0 2rem; font-size: clamp(1.25rem, 3.2vw, 1.75rem); line-height: 1.3; }
+.why { margin: 0; max-width: 34em; font-size: 1.1rem; line-height: 1.55; opacity: .88; }
 </style>
 </head>
 <body>
-<h1>This is my domain name</h1>
+<main>
+  <p class="time" id="time" aria-hidden="true"></p>
+  <h1 class="where" id="where" style="font-weight:400">Nukuʻalofa, Tonga</h1>
+  <p class="why">Tonga lies just west of the date line and is among the first places on Earth to start each new day. This site starts a little later: it is still being built.</p>
+</main>
+<script>
+var TZ = "Pacific/Tongatapu";
+// sky colour per Tonga hour band: [fromHour, sky, sea, text]
+var BANDS = [[0, "#1b2f5c", "#0d3b52", "#f3f1ea"], [5, "#c97a62", "#2c5f78", "#fff8f0"], [8, "#4f93cf", "#7db8cf", "#0f1c2b"], [17, "#a85a48", "#294f6e", "#fff8f0"], [19, "#1b2f5c", "#0d3b52", "#f3f1ea"]];
+function tick() {
+  var now = new Date();
+  var parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  var day = now.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
+  var iso = function (tz) { return now.toLocaleDateString("en-CA", { timeZone: tz }); };
+  document.getElementById("time").textContent = parts;
+  document.getElementById("where").textContent = "It is " + parts + " on " + day + " in Nukuʻalofa, Tonga" + (iso(TZ) > iso(undefined) ? ", already a day ahead of you." : ".");
+  var h = +parts.slice(0, 2), b = BANDS.filter(function (b) { return h >= b[0]; }).pop(), s = document.documentElement.style;
+  s.setProperty("--sky", b[1]); s.setProperty("--sea", b[2]); s.setProperty("--text", b[3]);
+}
+tick(); setInterval(tick, 15000);
+</script>
 </body>
 </html>
